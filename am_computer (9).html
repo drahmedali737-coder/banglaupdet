@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AM COMPUTER — ফটোকপি, প্রিন্ট ও ফটো স্টুডিও দোকানের সফটওয়্যার</title>
+    <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#2563eb',
+                            blueHover: '#1d4ed8',
+                            pink: '#db2777',
+                            pinkHover: '#be185d',
+                            dark: '#0f172a',
+                            surface: '#f8fafc',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Subtle card hover */
+        .service-card {
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .service-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+            border-color: #bfdbfe;
+        }
+        /* Floating badge animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float-1 { animation: floatSlow 4s ease-in-out infinite; }
+        .animate-float-2 { animation: floatSlow 4.5s ease-in-out infinite 0.7s; }
+        .animate-float-3 { animation: floatSlow 5s ease-in-out infinite 1.2s; }
+        /* Modal backdrop */
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+        }
+        /* Hide scrollbar on mobile tabs */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- 1. TOP NAVBAR (Sticky, White, Subtle Border) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Left: Custom SVG Logo + Brand -->
+            <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-fuchsia-600 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 17l6-10 6 10"/>
+                        <path d="M6.5 13h7"/>
+                        <path d="M16 17V7l4 6"/>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <div class="font-extrabold text-lg tracking-tight text-slate-900">AM COMPUTER</div>
+                    <div class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">Create • Print • Automate</div>
+                </div>
+            </a>
+
+            <!-- Center Links (Desktop) -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+                <a href="#services" class="hover:text-blue-600 transition-colors">ফিচার</a>
+                <a href="#pricing" class="hover:text-blue-600 transition-colors">প্রাইসিং</a>
+                <a href="#steps" class="hover:text-blue-600 transition-colors">প্রশ্ন</a>
+                <button onclick="openModal('toolsModal')" class="hover:text-blue-600 transition-colors cursor-pointer">ফ্রি টুলস</button>
+                <button onclick="openModal('toolsModal')" class="hover:text-blue-600 transition-colors cursor-pointer">PDF টুলস</button>
+            </nav>
+
+            <!-- Right Buttons -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition-colors">
+                    লগইন
+                </button>
+                <button onclick="openAuthModal('signup')" class="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors">
+                    অ্যাকাউন্ট খুলুন
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- 2. HERO SECTION (2-Column Desktop Layout) -->
+        <section class="relative overflow-hidden bg-white border-b border-slate-200/70">
+            <!-- Subtle decorative background blur -->
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-blue-50 rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+            <div class="absolute top-32 -left-24 w-72 h-72 bg-pink-50 rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                    <!-- Left Column -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/70 text-blue-700 text-xs sm:text-sm font-semibold">
+                            <span>🇧🇩</span>
+                            <span>ফটোকপি, প্রিন্ট ও কম্পিউটার দোকানের জন্য</span>
+                        </div>
+
+                        <h1 class="text-3xl sm:text-4xl lg:text-[46px] font-extrabold text-slate-900 leading-[1.2] tracking-tight">
+                            ফটোকপি, প্রিন্ট আর ছবির দোকানের সব কাজ <span class="text-blue-600">এক জায়গায়!</span>
+                        </h1>
+
+                        <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                            পাসপোর্ট ছবি, আইডি কার্ড, ডকুমেন্ট A4, সিভি, অনলাইন আবেদন আর স্টেশনারী — সবকিছু এক পোর্টালে, কাস্টমারের হিসাবসহ।
+                        </p>
+
+                        <!-- Hero CTA Buttons -->
+                        <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                            <button onclick="openAuthModal('signup')" class="px-6 py-3.5 rounded-xl text-base font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-600/20 flex items-center gap-2 transition-all active:scale-95">
+                                দোকানের অ্যাকাউন্ট খুলুন <span>→</span>
+                            </button>
+                            <button onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})" class="px-6 py-3.5 rounded-xl text-base font-bold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 shadow-sm flex items-center gap-2 transition-all active:scale-95">
+                                <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] flex items-center justify-center pl-0.5">▶</span>
+                                ভিডিও দেখুন
+                            </button>
+                        </div>
+
+                        <!-- Bottom Trust Checkmarks -->
+                        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm font-semibold text-slate-600">
+                            <span class="flex items-center gap-1.5"><span class="text-emerald-600 font-bold">✓</span> মোবাইলে চলে</span>
+                            <span class="flex items-center gap-1.5"><span class="text-emerald-600 font-bold">✓</span> কিছু ইনস্টল লাগে না</span>
+                            <span class="flex items-center gap-1.5"><span class="text-emerald-600 font-bold">✓</span> পুরোটা বাংলায়</span>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Modern Shop Dashboard Mockup + Floating Badges -->
+                    <div class="lg:col-span-6 relative">
+                        <div class="relative mx-auto max-w-lg">
+                            <!-- Main Styled Card -->
+                            <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-800 p-4 sm:p-5 shadow-2xl border border-slate-700/50">
+                                <!-- Mockup Topbar -->
+                                <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                    </div>
+                                    <span class="text-[11px] font-medium text-blue-200/80">AM COMPUTER • ড্যাশবোর্ড</span>
+                                </div>
+                                <!-- Mockup Shop Scene Grid -->
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div class="col-span-2 bg-white/10 backdrop-blur rounded-xl p-3 border border-white/10 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-white">আজকের মোট কাজ</span>
+                                            <span class="text-xs font-bold text-emerald-300">৳ ৩,৪৫০</span>
+                                        </div>
+                                        <!-- Mini Passport Grid Preview -->
+                                        <div class="grid grid-cols-4 gap-1.5">
+                                            <div class="aspect-[3/4] rounded bg-blue-400/30 border border-blue-300/40 flex items-center justify-center text-sm">👤</div>
+                                            <div class="aspect-[3/4] rounded bg-blue-400/30 border border-blue-300/40 flex items-center justify-center text-sm">👤</div>
+                                            <div class="aspect-[3/4] rounded bg-blue-400/30 border border-blue-300/40 flex items-center justify-center text-sm">👤</div>
+                                            <div class="aspect-[3/4] rounded bg-blue-400/30 border border-blue-300/40 flex items-center justify-center text-sm">👤</div>
+                                        </div>
+                                        <div class="h-2 w-3/4 bg-white/20 rounded-full"></div>
+                                        <div class="h-2 w-1/2 bg-white/15 rounded-full"></div>
+                                    </div>
+                                    <div class="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/10 flex flex-col justify-between">
+                                        <div class="text-[10px] text-blue-200 font-semibold">কাস্টমার কিউ</div>
+                                        <div class="space-y-2 my-2">
+                                            <div class="p-1.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-[10px] text-emerald-200 font-bold">ID A4 ✓</div>
+                                            <div class="p-1.5 rounded bg-blue-500/20 border border-blue-400/30 text-[10px] text-blue-100 font-bold">CV তৈরি</div>
+                                            <div class="p-1.5 rounded bg-pink-500/20 border border-pink-400/30 text-[10px] text-pink-200 font-bold">bKash পে</div>
+                                        </div>
+                                        <div class="text-[10px] text-white/70">১৪টি সম্পন্ন</div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 p-2.5 rounded-xl bg-white/10 border border-white/10 flex items-center justify-between text-xs text-white">
+                                    <span class="font-medium">প্রোপাইটর: জুয়েল আহমদ পারভেজ</span>
+                                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">● অনলাইন</span>
+                                </div>
+                            </div>
+
+                            <!-- Floating Badge 1: Top Left -->
+                            <div class="animate-float-1 absolute -top-4 -left-3 sm:-left-6 bg-white rounded-xl px-3.5 py-2 shadow-xl border border-slate-100 flex items-center gap-2">
+                                <span class="text-base">📸</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800">পাসপোর্ট শিট তৈরি</span>
+                            </div>
+
+                            <!-- Floating Badge 2: Middle Right -->
+                            <div class="animate-float-2 absolute top-1/2 -right-3 sm:-right-6 -translate-y-1/2 bg-white rounded-xl px-3.5 py-2 shadow-xl border border-slate-100 flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">✓</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800">জব পরিশোধিত</span>
+                            </div>
+
+                            <!-- Floating Badge 3: Bottom Left -->
+                            <div class="animate-float-3 absolute -bottom-4 left-4 sm:left-8 bg-white rounded-xl px-3.5 py-2 shadow-xl border border-slate-100 flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-md bg-purple-100 text-purple-600 flex items-center justify-center text-[10px] font-extrabold">ID</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800">আইডি কার্ড A4 রেডি</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. INTERACTIVE TABBED DEMO SECTION ('দেখুন, কাজ কত সহজ') -->
+        <section id="demo" class="py-16 sm:py-20 bg-[#f8fafc]">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">দেখুন, কাজ কত সহজ</h2>
+                    <p class="text-slate-600 mt-2 text-sm sm:text-base">ট্যাবে চাপ দিয়ে এক এক সার্ভিসের নমুনা দেখুন।</p>
+                </div>
+
+                <!-- Interactive Demo Card Container -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+                    <!-- Tabs Header -->
+                    <div class="flex overflow-x-auto no-scrollbar border-b border-slate-200 bg-slate-50/70">
+                        <button onclick="switchDemoTab('passport')" id="tab-passport" class="demo-tab flex-1 min-w-[120px] py-3.5 px-4 text-sm font-bold text-blue-600 border-b-2 border-blue-600 bg-white transition-all">
+                            পাসপোর্ট ছবি
+                        </button>
+                        <button onclick="switchDemoTab('idcard')" id="tab-idcard" class="demo-tab flex-1 min-w-[120px] py-3.5 px-4 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 transition-all">
+                            আইডি কার্ড
+                        </button>
+                        <button onclick="switchDemoTab('doca4')" id="tab-doca4" class="demo-tab flex-1 min-w-[120px] py-3.5 px-4 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 transition-all">
+                            ডকুমেন্ট A4
+                        </button>
+                        <button onclick="switchDemoTab('cvtype')" id="tab-cvtype" class="demo-tab flex-1 min-w-[120px] py-3.5 px-4 text-sm font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 transition-all">
+                            সিভি ও টাইপ
+                        </button>
+                    </div>
+
+                    <!-- Tab Content Body -->
+                    <div id="demoContent" class="p-6 sm:p-10 bg-slate-50/40 min-h-[260px] flex flex-col items-center justify-center">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+                <p class="text-center text-xs text-slate-500 mt-4">এগুলো কাজের ধরন বোঝানোর নমুনা অ্যানিমেশন</p>
+            </div>
+        </section>
+
+        <!-- 4. ALL SERVICES GRID ('দোকানে যা যা হয়, সবই এখানে') -->
+        <section id="services" class="py-16 sm:py-20 bg-white border-y border-slate-200/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-2xl mb-10">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">দোকানে যা যা হয়, সবই এখানে</h2>
+                    <p class="text-slate-600 mt-2 text-sm sm:text-base">AM COMPUTER-এর সকল অনলাইন, অফলাইন, স্টেশনারী ও ব্যাংকিং সেবা এক সাথে।</p>
+                </div>
+
+                <!-- 3-Column Rounded Card Grid (12 Services) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                    <!-- 1 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">📸</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">পাসপোর্ট ছবি</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">ছবি দিন, প্রিন্ট-রেডি শিট পান</p>
+                        </div>
+                    </div>
+                    <!-- 2 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl shrink-0">🪪</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">আইডি কার্ড</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">সামনে-পিছনে এক পাতায়, ঝটপট</p>
+                        </div>
+                    </div>
+                    <!-- 3 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">📄</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">ডকুমেন্ট A4</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">যেকোনো ছবি থেকে পরিষ্কার A4 কপি</p>
+                        </div>
+                    </div>
+                    <!-- 4 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">📜</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">সিভি ও বায়োডাটা</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">১৭ ডিজাইন, বাংলা-ইংরেজি, মিনিটে রেডি</p>
+                        </div>
+                    </div>
+                    <!-- 5 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">✍️</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">হাতের লেখা টাইপ</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">লেখা দিন, Word বা PDF নিন</p>
+                        </div>
+                    </div>
+                    <!-- 6 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl shrink-0">🗂️</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">কাস্টমার ফাইল</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">কাস্টমারের সব কাজ এক জায়গায়</p>
+                        </div>
+                    </div>
+                    <!-- 7 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-xl shrink-0">📊</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">ওয়ার্ক কিউ ও হিসাব</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">কোন কাজ কোথায়, এক নজরে</p>
+                        </div>
+                    </div>
+                    <!-- 8 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl shrink-0">📚</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">স্টেশনারী মাল বিক্রয়</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">স্কুল-অফিস সামগ্রী ও প্রিন্টিং পেপার</p>
+                        </div>
+                    </div>
+                    <!-- 9 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl shrink-0">💸</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">বিকাশ / নগদ এজেন্ট</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">ক্যাশ ইন, আউট ও মোবাইল রিচার্জ</p>
+                        </div>
+                    </div>
+                    <!-- 10 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl shrink-0">✈️</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">সরকারি ও ভিসা / BMET</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">অনলাইন আবেদন, পাসপোর্ট ও পুলিশ ক্লিয়ারেন্স</p>
+                        </div>
+                    </div>
+                    <!-- 11 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xl shrink-0">🎓</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">স্কুল, কলেজ ও চাকরি</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">ভর্তি ফরম, রেজাল্ট ও অ্যাডমিট কার্ড</p>
+                        </div>
+                    </div>
+                    <!-- 12 -->
+                    <div class="service-card bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shrink-0">🎨</div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">গ্রাফিক ডিজাইন ও প্রিন্ট</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">ব্যানার, পোস্টার, লোগো ও ফটো রিস্টোরেশন</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 3 STEPS SECTION ('শুরু করতে তিনটা ধাপ') -->
+        <section id="steps" class="py-16 sm:py-20 bg-[#f8fafc]">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-xl mb-12">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">শুরু করতে তিনটা ধাপ</h2>
+                    <p class="text-slate-600 mt-2 text-sm sm:text-base">অ্যাকাউন্ট খুললেই ফ্রি ট্রায়াল শুরু। কোনো টাকা বা কার্ড লাগে না।</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Step 1 -->
+                    <div class="space-y-3">
+                        <div class="w-10 h-10 rounded-full bg-slate-900 text-white font-bold text-lg flex items-center justify-center shadow-sm">১</div>
+                        <h3 class="text-lg font-bold text-slate-900">অ্যাকাউন্ট খুলুন</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">আপনার Gmail দিয়ে এক চাপে, সাথে দোকানের নাম আর মোবাইল নম্বর।</p>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="space-y-3">
+                        <div class="w-10 h-10 rounded-full bg-slate-900 text-white font-bold text-lg flex items-center justify-center shadow-sm">২</div>
+                        <h3 class="text-lg font-bold text-slate-900">সাথে সাথে ট্রায়াল শুরু</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">৩ দিন ফ্রি, অপেক্ষা ছাড়াই।</p>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="space-y-3">
+                        <div class="w-10 h-10 rounded-full bg-slate-900 text-white font-bold text-lg flex items-center justify-center shadow-sm">৩</div>
+                        <h3 class="text-lg font-bold text-slate-900">কাজ শুরু করুন</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">প্রথম কাস্টমার যোগ করুন, নতুন জব খুলুন।</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. MONETIZATION / PRICING SECTION -->
+        <section id="pricing" class="py-16 sm:py-24 bg-white border-t border-slate-200/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-8">
+                    <h2 id="pricingHeadline" class="text-2xl sm:text-4xl font-extrabold text-slate-900">দিনে ৳২.৭৭ থেকে, দোকানের কাজ বুঝে বেছে নিন</h2>
+                    <p class="text-slate-600 mt-2.5 text-sm sm:text-base">প্রথমে ৩ দিন ফ্রি চালিয়ে দেখুন। ভালো লাগলে bKash-এ টাকা দিলেই সাথে সাথে চালু।</p>
+                </div>
+
+                <!-- Interactive Billing Toggle Pill -->
+                <div class="flex justify-center mb-12">
+                    <div class="inline-flex items-center p-1.5 rounded-full bg-slate-100 border border-slate-200 shadow-inner">
+                        <button id="toggle6m" onclick="setBilling('6m')" class="px-5 py-2 rounded-full text-sm font-bold bg-slate-900 text-white shadow transition-all">
+                            ৬ মাস
+                        </button>
+                        <button id="toggle1y" onclick="setBilling('1y')" class="px-5 py-2 rounded-full text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center gap-2 transition-all">
+                            <span>১ বছর</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">১১% পর্যন্ত কমে পাবেন</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 Pricing Cards Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch max-w-6xl mx-auto">
+
+                    <!-- Card 1: স্টার্টার (সবচেয়ে জনপ্রিয়) -->
+                    <div class="rounded-2xl bg-white border-2 border-blue-600 shadow-xl overflow-hidden flex flex-col">
+                        <div class="bg-blue-600 text-white px-5 py-2 text-xs font-bold flex items-center gap-1.5">
+                            <span>⭐</span> সবচেয়ে জনপ্রিয়
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <div>
+                                <h3 class="text-xl font-extrabold text-slate-900">স্টার্টার</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">ছোট দোকান, একজন অপারেটর</p>
+                                <div class="mt-4 flex items-baseline gap-1.5">
+                                    <span id="priceStarter" class="text-3xl sm:text-4xl font-extrabold text-slate-900">৳৪৯৯</span>
+                                    <span id="periodStarter" class="text-sm font-semibold text-slate-500">/ ৬ মাস</span>
+                                </div>
+                                <div id="dailyStarter" class="text-xs font-bold text-emerald-600 mt-1">দিনে মাত্র ৳২.৭৭</div>
+                            </div>
+
+                            <!-- Quotas -->
+                            <div class="mt-6 bg-slate-50 rounded-xl p-4 border border-slate-100 space-y-2 text-xs">
+                                <div class="font-bold text-slate-400 uppercase tracking-wider mb-2">মাসে কত কাজ</div>
+                                <div class="flex justify-between"><span>📸 পাসপোর্ট ছবি</span><strong class="text-slate-900">৮০০</strong></div>
+                                <div class="flex justify-between"><span>🪪 আইডি কার্ড</span><strong class="text-slate-900">৮০০</strong></div>
+                                <div class="flex justify-between"><span>📄 ডকুমেন্ট</span><strong class="text-slate-900">৮০০</strong></div>
+                                <div class="flex justify-between"><span>📜 সিভি</span><strong class="text-slate-900">৫০০</strong></div>
+                                <div class="flex justify-between"><span>📝 রেডিমেড কাগজ</span><strong class="text-slate-900">৫০০</strong></div>
+                                <div class="flex justify-between"><span>✍️ হাতের লেখা → Word</span><strong class="text-slate-400">নেই</strong></div>
+                                <div class="flex justify-between"><span>🎨 প্রিন্ট ডিজাইন</span><strong class="text-slate-900">৩০</strong></div>
+                                <div class="flex justify-between"><span>👥 স্টাফ</span><strong class="text-slate-900">১ জন</strong></div>
+                            </div>
+
+                            <!-- Extra Perks -->
+                            <div class="mt-5 space-y-2.5 text-xs text-slate-700 flex-1">
+                                <div class="flex items-start gap-2"><span>✂️</span><span><strong>ব্যাকগ্রাউন্ড নিজে কাটে</strong> — A4 শিটে সাজিয়ে দেয়, শুধু প্রিন্ট দিন</span></div>
+                                <div class="flex items-start gap-2"><span>🪪</span><span><strong>আইডির দুই পিঠ এক পাতায়</strong> — কার্ডের আসল মাপে</span></div>
+                                <div class="flex items-start gap-2"><span>📱</span><span><strong>মোবাইলে তোলা কাগজও পরিষ্কার</strong> — বাঁকা ছবি সোজা হয়</span></div>
+                                <div class="flex items-start gap-2"><span>📲</span><span><strong>কাস্টমার QR স্ক্যান করেই ফাইল পাঠায়</strong></span></div>
+                                <div class="flex items-start gap-2"><span>☁️</span><span><strong>ব্যাকআপ আপনার Google Drive-এ</strong></span></div>
+                            </div>
+
+                            <!-- CTA -->
+                            <button onclick="openBkashModal('স্টার্টার', currentBilling === '6m' ? '৳৪৯৯' : '৳৮৯৯', currentBilling === '6m' ? '৬ মাস' : '১ বছর')" class="mt-6 w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-sm font-bold shadow-md shadow-pink-600/20 transition-all active:scale-95">
+                                <span id="ctaStarter">৳৪৯৯</span> দিয়ে এখনই চালু করুন
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: প্রো -->
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                        <div class="p-6 flex-1 flex flex-col">
+                            <div>
+                                <h3 class="text-xl font-extrabold text-slate-900">প্রো</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">ব্যস্ত দোকান, কয়েকজন স্টাফ</p>
+                                <div class="mt-4 flex items-baseline gap-1.5">
+                                    <span id="pricePro" class="text-3xl sm:text-4xl font-extrabold text-slate-900">৳৮৯৯</span>
+                                    <span id="periodPro" class="text-sm font-semibold text-slate-500">/ ৬ মাস</span>
+                                </div>
+                                <div id="dailyPro" class="text-xs font-bold text-emerald-600 mt-1">দিনে মাত্র ৳৪.৯৯</div>
+                            </div>
+
+                            <!-- Quotas -->
+                            <div class="mt-6 bg-slate-50 rounded-xl p-4 border border-slate-100 space-y-2 text-xs">
+                                <div class="font-bold text-slate-400 uppercase tracking-wider mb-2">মাসে কত কাজ</div>
+                                <div class="flex justify-between"><span>📸 পাসপোর্ট ছবি</span><strong class="text-blue-600">১,৬০০</strong></div>
+                                <div class="flex justify-between"><span>🪪 আইডি কার্ড</span><strong class="text-blue-600">১,৬০০</strong></div>
+                                <div class="flex justify-between"><span>📄 ডকুমেন্ট</span><strong class="text-blue-600">১,৬০০</strong></div>
+                                <div class="flex justify-between"><span>📜 সিভি</span><strong class="text-blue-600">১,০০০</strong></div>
+                                <div class="flex justify-between"><span>📝 রেডিমেড কাগজ</span><strong class="text-blue-600">১,০০০</strong></div>
+                                <div class="flex justify-between"><span>✍️ হাতের লেখা → Word</span><strong class="text-blue-600">১০</strong></div>
+                                <div class="flex justify-between"><span>🎨 প্রিন্ট ডিজাইন</span><strong class="text-blue-600">আনলিমিটেড</strong></div>
+                                <div class="flex justify-between"><span>👥 স্টাফ</span><strong class="text-blue-600">৩ জন</strong></div>
+                            </div>
+
+                            <!-- Extra Perks -->
+                            <div class="mt-5 space-y-2.5 text-xs text-slate-700 flex-1">
+                                <div class="font-bold text-blue-600 mb-1">স্টার্টারের সব, সাথে</div>
+                                <div class="flex items-start gap-2"><span>✍️</span><span><strong>হাতের লেখা ছবি থেকে Word</strong> — বসে টাইপ করতে হয় না</span></div>
+                            </div>
+
+                            <!-- CTA -->
+                            <button onclick="openBkashModal('প্রো', currentBilling === '6m' ? '৳৮৯৯' : '৳১,৫৯৯', currentBilling === '6m' ? '৬ মাস' : '১ বছর')" class="mt-6 w-full py-3 rounded-xl bg-white border-2 border-pink-600 text-pink-600 hover:bg-pink-600 hover:text-white text-sm font-bold transition-all active:scale-95">
+                                <span id="ctaPro">৳৮৯৯</span> দিয়ে এখনই চালু করুন
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: বিজনেস -->
+                    <div class="rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                        <div class="p-6 flex-1 flex flex-col">
+                            <div>
+                                <h3 class="text-xl font-extrabold text-slate-900">বিজনেস</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">বড় দোকান বা একাধিক অপারেটর</p>
+                                <div class="mt-4 flex items-baseline gap-1.5">
+                                    <span id="priceBiz" class="text-3xl sm:text-4xl font-extrabold text-slate-900">৳১,০৯৯</span>
+                                    <span id="periodBiz" class="text-sm font-semibold text-slate-500">/ ৬ মাস</span>
+                                </div>
+                                <div id="dailyBiz" class="text-xs font-bold text-emerald-600 mt-1">দিনে মাত্র ৳৬.১১</div>
+                            </div>
+
+                            <!-- Quotas -->
+                            <div class="mt-6 bg-slate-50 rounded-xl p-4 border border-slate-100 space-y-2 text-xs">
+                                <div class="font-bold text-slate-400 uppercase tracking-wider mb-2">মাসে কত কাজ</div>
+                                <div class="flex justify-between"><span>📸 পাসপোর্ট ছবি</span><strong class="text-blue-600">আনলিমিটেড</strong></div>
+                                <div class="flex justify-between"><span>🪪 আইডি কার্ড</span><strong class="text-blue-600">আনলিমিটেড</strong></div>
+                                <div class="flex justify-between"><span>📄 ডকুমেন্ট</span><strong class="text-blue-600">আনলিমিটেড</strong></div>
+                                <div class="flex justify-between"><span>📜 সিভি</span><strong class="text-blue-600">আনলিমিটেড</strong></div>
+                                <div class="flex justify-between"><span>📝 রেডিমেড কাগজ</span><strong class="text-blue-600">আনলিমিটেড</strong></div>
+                                <div class="flex justify-between"><span>✍️ হাতের লেখা → Word</span><strong class="text-blue-600">৪০</strong></div>
+                                <div class="flex justify-between"><span>🎨 প্রিন্ট ডিজাইন</span><strong class="text-blue-600">আনলিমিটেড</strong></div>
+                                <div class="flex justify-between"><span>👥 স্টাফ</span><strong class="text-blue-600">৫ জন</strong></div>
+                            </div>
+
+                            <!-- Extra Perks -->
+                            <div class="mt-5 space-y-2.5 text-xs text-slate-700 flex-1">
+                                <div class="font-bold text-blue-600 mb-1">প্রো-র সব, সাথে</div>
+                                <div class="flex items-start gap-2"><span>🚀</span><span><strong>শোনার চিন্তা নেই</strong> — ভিড়ের মাসেও কাজ থামে না</span></div>
+                                <div class="flex items-start gap-2"><span>✍️</span><span><strong>হাতের লেখার কাজ আরও বেশি</strong> — আবেদন, দলিল, খাতা</span></div>
+                            </div>
+
+                            <!-- CTA -->
+                            <button onclick="openBkashModal('বিজনেস', currentBilling === '6m' ? '৳১,০৯৯' : '৳১,৯৫০', currentBilling === '6m' ? '৬ মাস' : '১ বছর')" class="mt-6 w-full py-3 rounded-xl bg-white border-2 border-pink-600 text-pink-600 hover:bg-pink-600 hover:text-white text-sm font-bold transition-all active:scale-95">
+                                <span id="ctaBiz">৳১,০৯৯</span> দিয়ে এখনই চালু করুন
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Free Trial Link Below -->
+                <div class="text-center mt-8">
+                    <button onclick="openAuthModal('signup')" class="text-sm font-bold text-blue-600 hover:underline">
+                        আগে দেখে নিতে চান? ৩ দিন ফ্রি চালান, কোনো টাকা লাগবে না →
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-300 py-10 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <div class="text-white font-extrabold text-lg">AM COMPUTER</div>
+                <div class="text-xs text-slate-400 mt-1">Create • Print • Automate • Online & Offline Service Portal</div>
+            </div>
+            <div class="text-xs text-slate-400 space-y-1 sm:text-right">
+                <p>© ২০২৬ AM COMPUTER • স্বত্বাধিকারী: <strong class="text-white">জুয়েল আহমদ পারভেজ</strong></p>
+                <p>দক্ষিণ সুরমা, সিলেট, বাংলাদেশ</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FLOATING CHAT / SUPPORT BUTTON -->
+    <div class="fixed bottom-5 right-5 z-40">
+        <div id="chatPopup" class="hidden mb-3 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-blue-600 text-white px-4 py-3 flex items-center justify-between">
+                <div>
+                    <div class="font-bold text-sm">AM COMPUTER সাপোর্ট</div>
+                    <div class="text-[11px] text-blue-100">আমরা অনলাইনে আছি</div>
+                </div>
+                <button onclick="toggleChatPopup()" class="text-white/80 hover:text-white text-xl font-bold leading-none">&times;</button>
+            </div>
+            <div class="p-4 space-y-3 text-xs text-slate-700">
+                <div class="p-2.5 rounded-xl bg-slate-100">আসসালামু আলাইকুম! আপনার দোকানের জন্য কোন প্যাকেজ বা সেবা সম্পর্কে জানতে চান?</div>
+                <a href="https://wa.me/8801700000000" target="_blank" rel="noopener" class="block w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-center font-bold transition">
+                    WhatsApp-এ মেসেজ দিন
+                </a>
+            </div>
+        </div>
+        <button onclick="toggleChatPopup()" class="ml-auto w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95" title="সাপোর্ট">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- MODAL 1: bKash Payment & Activation -->
+    <div id="bkashModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="bg-pink-600 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-semibold text-pink-100">bKash পেমেন্ট ও অ্যাক্টিভেশন</div>
+                    <h3 class="text-lg font-extrabold" id="bkashPkgTitle">স্টার্টার প্যাকেজ</h3>
+                </div>
+                <button onclick="closeModal('bkashModal')" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="p-3.5 rounded-xl bg-pink-50 border border-pink-100 flex items-center justify-between">
+                    <span class="text-sm font-semibold text-slate-700">মোট প্রদেয় টাকা:</span>
+                    <span id="bkashAmount" class="text-xl font-extrabold text-pink-600">৳৪৯৯</span>
+                </div>
+                <div class="text-xs text-slate-600 space-y-1">
+                    <p>১. আপনার bKash অ্যাপ থেকে <strong>Send Money / Payment</strong> করুন:</p>
+                    <p class="font-bold text-slate-900 bg-slate-100 px-3 py-2 rounded-lg text-sm tracking-wide">017XX-XXXXXX (Merchant)</p>
+                    <p>২. নিচে আপনার Transaction ID (TrxID) লিখে নিশ্চিত করুন।</p>
+                </div>
+                <form onsubmit="confirmBkashPayment(event)" class="space-y-3">
+                    <input id="trxInput" type="text" required placeholder="Transaction ID (যেমন: 9A8B7C6D5E)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <input type="tel" required placeholder="আপনার bKash নম্বর" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <button type="submit" class="w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-sm font-bold shadow transition">পেমেন্ট নিশ্চিত করুন</button>
+                </form>
+                <div id="bkashSuccess" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold text-center">
+                    ✅ ধন্যবাদ! আপনার পেমেন্ট তথ্য গ্রহণ করা হয়েছে। কিছুক্ষণের মধ্যে প্যাকেজটি চালু হয়ে যাবে।
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Auth (Login / Signup) -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="authTitle" class="text-lg font-extrabold text-slate-900">দোকানের অ্যাকাউন্ট খুলুন</h3>
+                <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+            </div>
+            <button onclick="simulateGoogleAuth()" class="w-full py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-sm font-bold text-slate-700 flex items-center justify-center gap-2 transition">
+                <span>🇬</span> Gmail দিয়ে এক চাপে শুরু করুন
+            </button>
+            <div class="text-center text-xs text-slate-400 font-semibold">অথবা মোবাইল নম্বর দিয়ে</div>
+            <form onsubmit="submitAuthForm(event)" class="space-y-3">
+                <input id="shopNameField" type="text" placeholder="দোকানের নাম (যেমন: AM COMPUTER)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="tel" required placeholder="মোবাইল নম্বর (017XXXXXXXX)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow transition">৩ দিন ফ্রি ট্রায়াল শুরু করুন</button>
+            </form>
+            <div id="authSuccess" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold text-center">
+                স্বাগতম! আপনার অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Free Tools & PDF Tools (Age Calculator + Passport Size Guide) -->
+    <div id="toolsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">🛠️ ফ্রি টুলস ও PDF সহায়িকা</h3>
+                <button onclick="closeModal('toolsModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <!-- Working Age Calculator -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <h4 class="font-bold text-sm text-slate-900">🧮 বয়স ক্যালকুলেটর (চাকরির আবেদন)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">জন্ম তারিখ</label>
+                        <input id="dobInput" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">আবেদনের তারিখ</label>
+                        <input id="targetDateInput" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                    </div>
+                </div>
+                <button onclick="calculateAge()" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">বয়স হিসাব করুন</button>
+                <div id="ageResult" class="hidden text-center p-2.5 rounded-lg bg-blue-50 text-blue-900 font-extrabold text-sm"></div>
+            </div>
+
+            <!-- Passport Photo Size Guide -->
+            <div class="space-y-2">
+                <h4 class="font-bold text-sm text-slate-900">📸 পাসপোর্ট ও স্ট্যাম্প ছবির মাপ গাইড</h4>
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="p-2 rounded-tl-lg">সাইজ</th>
+                            <th class="p-2">ইঞ্চি</th>
+                            <th class="p-2 rounded-tr-lg">অনলাইন (px)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr><td class="p-2 font-semibold">পাসপোর্ট</td><td class="p-2">1.5" × 1.9"</td><td class="p-2">300 × 300 px</td></tr>
+                        <tr><td class="p-2 font-semibold">স্ট্যাম্প</td><td class="p-2">0.8" × 1.0"</td><td class="p-2">-</td></tr>
+                        <tr><td class="p-2 font-semibold">স্বাক্ষর (Sign)</td><td class="p-2">3.0" × 0.8"</td><td class="p-2">300 × 80 px</td></tr>
+                        <tr><td class="p-2 font-semibold">3R সাইজ</td><td class="p-2">3.5" × 5.0"</td><td class="p-2">1050 × 1500 px</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Demo Tabs Data
+        const demoTemplates = {
+            passport: {
+                caption: 'এক ক্লিকে ব্যাকগ্রাউন্ড রিমুভ করে A4 পেপারে প্রিন্ট-রেডি পাসপোর্ট শিট তৈরি করুন।',
+                html: `
+                    <div class="w-full max-w-md bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="grid grid-cols-4 gap-2.5">
+                            ${Array(8).fill('<div class="aspect-[3/4] rounded-lg bg-gradient-to-b from-blue-100 to-blue-200 border border-blue-300 flex items-center justify-center text-2xl">👤</div>').join('')}
+                        </div>
+                        <div class="mt-4 flex justify-center">
+                            <span class="px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold">A4 শিটে ৮টি পাসপোর্ট ছবি রেডি</span>
+                        </div>
+                    </div>`
+            },
+            idcard: {
+                caption: 'ভোটার আইডি কার্ডের সামনে ও পিছনের ছবি এক পাতায় কার্ডের আসল মাপে সাজিয়ে নিন।',
+                html: `
+                    <div class="w-full max-w-md bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                        <div class="h-24 rounded-lg bg-gradient-to-r from-emerald-50 to-slate-100 border border-emerald-200 p-3 flex items-center gap-3">
+                            <div class="w-12 h-14 rounded bg-slate-300 flex items-center justify-center text-xl">👤</div>
+                            <div class="space-y-1.5 flex-1">
+                                <div class="h-2.5 w-2/3 bg-slate-700 rounded"></div>
+                                <div class="h-2 w-1/2 bg-slate-400 rounded"></div>
+                                <div class="h-2 w-1/3 bg-slate-300 rounded"></div>
+                            </div>
+                        </div>
+                        <div class="h-24 rounded-lg bg-slate-50 border border-slate-200 p-3 flex flex-col justify-between">
+                            <div class="h-2 w-4/5 bg-slate-400 rounded"></div>
+                            <div class="h-2 w-3/5 bg-slate-300 rounded"></div>
+                            <div class="h-5 w-full bg-slate-800/80 rounded"></div>
+                        </div>
+                        <div class="text-center"><span class="px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold">সামনে ও পিছনে এক পাতায় সেট</span></div>
+                    </div>`
+            },
+            doca4: {
+                caption: 'মোবাইলে তোলা বাঁকা বা ছায়া পড়া কাগজকে একদম পরিষ্কার সাদা-কালো A4 কপি করুন।',
+                html: `
+                    <div class="w-full max-w-md flex items-center justify-center gap-4">
+                        <div class="w-32 h-40 rounded-lg bg-slate-300 -rotate-3 p-3 flex flex-col gap-2 shadow-inner">
+                            <div class="h-2 bg-slate-500/50 rounded"></div>
+                            <div class="h-2 bg-slate-500/40 rounded w-4/5"></div>
+                            <div class="h-2 bg-slate-500/40 rounded w-2/3"></div>
+                            <span class="mt-auto text-[10px] font-bold text-slate-600 text-center">মোবাইল ছবি</span>
+                        </div>
+                        <span class="text-2xl font-bold text-blue-600">→</span>
+                        <div class="w-32 h-40 rounded-lg bg-white border-2 border-blue-500 p-3 flex flex-col gap-2 shadow-md">
+                            <div class="h-2 bg-slate-800 rounded"></div>
+                            <div class="h-2 bg-slate-600 rounded w-4/5"></div>
+                            <div class="h-2 bg-slate-600 rounded w-3/4"></div>
+                            <span class="mt-auto text-[10px] font-bold text-blue-600 text-center">পরিষ্কার A4</span>
+                        </div>
+                    </div>`
+            },
+            cvtype: {
+                caption: 'সিভি বানান, হাতের লেখা টাইপ করুন — বাংলা ও ইংরেজিতে মিনিটেই রেডি।',
+                html: `
+                    <div class="w-full max-w-md flex flex-col sm:flex-row items-center justify-center gap-6">
+                        <div class="w-36 h-44 bg-white rounded-xl border border-slate-200 shadow-md p-3.5 space-y-2">
+                            <div class="h-3 w-1/2 bg-slate-800 rounded"></div>
+                            <div class="h-2 w-full bg-blue-500/80 rounded"></div>
+                            <div class="h-2 w-full bg-blue-500/60 rounded"></div>
+                            <div class="h-2 w-4/5 bg-slate-300 rounded"></div>
+                            <div class="h-2 w-full bg-slate-200 rounded"></div>
+                            <div class="h-2 w-3/4 bg-slate-200 rounded"></div>
+                        </div>
+                        <div class="flex flex-wrap sm:flex-col gap-2 justify-center">
+                            <span class="px-4 py-1.5 rounded-lg bg-white border border-slate-200 shadow-sm text-xs font-bold text-slate-800 text-center">Word</span>
+                            <span class="px-4 py-1.5 rounded-lg bg-white border border-slate-200 shadow-sm text-xs font-bold text-slate-800 text-center">Excel</span>
+                            <span class="px-4 py-1.5 rounded-lg bg-white border border-slate-200 shadow-sm text-xs font-bold text-slate-800 text-center">PDF</span>
+                            <span class="px-4 py-1.5 rounded-lg bg-white border border-slate-200 shadow-sm text-xs font-bold text-slate-800 text-center">CV</span>
+                        </div>
+                    </div>`
+            }
+        };
+
+        function switchDemoTab(key) {
+            document.querySelectorAll('.demo-tab').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'border-blue-600', 'bg-white', 'font-bold');
+                btn.classList.add('text-slate-500', 'border-transparent', 'font-semibold');
+            });
+            const active = document.getElementById('tab-' + key);
+            active.classList.remove('text-slate-500', 'border-transparent', 'font-semibold');
+            active.classList.add('text-blue-600', 'border-blue-600', 'bg-white', 'font-bold');
+
+            const data = demoTemplates[key];
+            document.getElementById('demoContent').innerHTML = `
+                ${data.html}
+                <p class="mt-5 text-sm font-semibold text-slate-700 text-center max-w-md">${data.caption}</p>
+            `;
+        }
+
+        // Billing Toggle Logic (6 Months vs 1 Year)
+        let currentBilling = '6m';
+        const pricingData = {
+            '6m': {
+                headline: 'দিনে ৳২.৭৭ থেকে, দোকানের কাজ বুঝে বেছে নিন',
+                period: '/ ৬ মাস',
+                starter: { price: '৳৪৯৯', daily: 'দিনে মাত্র ৳২.৭৭' },
+                pro: { price: '৳৮৯৯', daily: 'দিনে মাত্র ৳৪.৯৯' },
+                biz: { price: '৳১,০৯৯', daily: 'দিনে মাত্র ৳৬.১১' }
+            },
+            '1y': {
+                headline: 'দিনে ৳২.৪৬ থেকে (১১% ছাড়!), দোকানের কাজ বুঝে বেছে নিন',
+                period: '/ ১ বছর',
+                starter: { price: '৳৮৯৯', daily: 'দিনে মাত্র ৳২.৪৬' },
+                pro: { price: '৳১,৫৯৯', daily: 'দিনে মাত্র ৳৪.৩৮' },
+                biz: { price: '৳১,৯৫০', daily: 'দিনে মাত্র ৳৫.৩৪' }
+            }
+        };
+
+        function setBilling(mode) {
+            currentBilling = mode;
+            const d = pricingData[mode];
+
+            document.getElementById('pricingHeadline').textContent = d.headline;
+            document.getElementById('priceStarter').textContent = d.starter.price;
+            document.getElementById('periodStarter').textContent = d.period;
+            document.getElementById('dailyStarter').textContent = d.starter.daily;
+            document.getElementById('ctaStarter').textContent = d.starter.price;
+
+            document.getElementById('pricePro').textContent = d.pro.price;
+            document.getElementById('periodPro').textContent = d.period;
+            document.getElementById('dailyPro').textContent = d.pro.daily;
+            document.getElementById('ctaPro').textContent = d.pro.price;
+
+            document.getElementById('priceBiz').textContent = d.biz.price;
+            document.getElementById('periodBiz').textContent = d.period;
+            document.getElementById('dailyBiz').textContent = d.biz.daily;
+            document.getElementById('ctaBiz').textContent = d.biz.price;
+
+            const t6 = document.getElementById('toggle6m');
+            const t1 = document.getElementById('toggle1y');
+            if (mode === '6m') {
+                t6.className = 'px-5 py-2 rounded-full text-sm font-bold bg-slate-900 text-white shadow transition-all';
+                t1.className = 'px-5 py-2 rounded-full text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center gap-2 transition-all';
+            } else {
+                t1.className = 'px-5 py-2 rounded-full text-sm font-bold bg-slate-900 text-white shadow flex items-center gap-2 transition-all';
+                t6.className = 'px-5 py-2 rounded-full text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+            }
+        }
+
+        // Modal Helpers
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'toolsModal') {
+                const today = new Date().toISOString().split('T')[0];
+                if (!document.getElementById('targetDateInput').value) {
+                    document.getElementById('targetDateInput').value = today;
+                }
+            }
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openBkashModal(name, amount, period) {
+            document.getElementById('bkashPkgTitle').textContent = `${name} প্যাকেজ (${period})`;
+            document.getElementById('bkashAmount').textContent = amount;
+            document.getElementById('bkashSuccess').classList.add('hidden');
+            openModal('bkashModal');
+        }
+
+        function confirmBkashPayment(e) {
+            e.preventDefault();
+            document.getElementById('bkashSuccess').classList.remove('hidden');
+            e.target.reset();
+            setTimeout(() => closeModal('bkashModal'), 2500);
+        }
+
+        function openAuthModal(type) {
+            const isSignup = type === 'signup';
+            document.getElementById('authTitle').textContent = isSignup ? 'দোকানের অ্যাকাউন্ট খুলুন' : 'আপনার অ্যাকাউন্টে লগইন করুন';
+            document.getElementById('shopNameField').classList.toggle('hidden', !isSignup);
+            document.getElementById('authSubmitBtn').textContent = isSignup ? '৩ দিন ফ্রি ট্রায়াল শুরু করুন' : 'লগইন করুন';
+            document.getElementById('authSuccess').classList.add('hidden');
+            openModal('authModal');
+        }
+
+        function simulateGoogleAuth() {
+            document.getElementById('authSuccess').classList.remove('hidden');
+            setTimeout(() => closeModal('authModal'), 1800);
+        }
+
+        function submitAuthForm(e) {
+            e.preventDefault();
+            document.getElementById('authSuccess').classList.remove('hidden');
+            e.target.reset();
+            setTimeout(() => closeModal('authModal'), 2000);
+        }
+
+        // Age Calculator
+        function calculateAge() {
+            const dobVal = document.getElementById('dobInput').value;
+            const targetVal = document.getElementById('targetDateInput').value;
+            if (!dobVal || !targetVal) return;
+            const dob = new Date(dobVal);
+            const target = new Date(targetVal);
+            let y = target.getFullYear() - dob.getFullYear();
+            let m = target.getMonth() - dob.getMonth();
+            let d = target.getDate() - dob.getDate();
+            if (d < 0) {
+                m--;
+                d += new Date(target.getFullYear(), target.getMonth(), 0).getDate();
+            }
+            if (m < 0) { y--; m += 12; }
+            const res = document.getElementById('ageResult');
+            res.textContent = y < 0 ? 'সঠিক জন্ম তারিখ দিন' : `${y} বছর, ${m} মাস, ${d} দিন`;
+            res.classList.remove('hidden');
+        }
+
+        function toggleChatPopup() {
+            document.getElementById('chatPopup').classList.toggle('hidden');
+        }
+
+        // Close modals on backdrop click
+        document.querySelectorAll('.modal-backdrop').forEach(el => {
+            el.addEventListener('click', (e) => {
+                if (e.target === el) el.classList.add('hidden');
+            });
+        });
+
+        // Init default demo tab
+        window.addEventListener('DOMContentLoaded', () => {
+            switchDemoTab('passport');
+        });
+    </script>
+<!-- AM COMPUTER: Supabase Billing & Admin Control -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<section id="amc-billing-portal" style="max-width:1040px;margin:40px auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;background:#ffffff;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+    <div>
+      <h2 style="margin:0;font-size:22px;">AM COMPUTER — প্যাকেজ, TrxID ও অ্যাক্সেস কন্ট্রোল</h2>
+      <p style="margin:4px 0 0;color:#475569;font-size:14px;">ফ্রি ডেমো ও টুলস সবার জন্য খোলা; পেমেন্ট যাচাইয়ের পর প্রিমিয়াম অ্যাক্সেস চালু হবে।</p>
+    </div>
+    <span id="amc-role-badge" style="padding:6px 12px;border-radius:999px;background:#f1f5f9;font-size:13px;font-weight:600;">Guest</span>
+  </div>
+
+  <!-- Auth Controls -->
+  <div id="amc-auth-box" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+    <input id="amc-email" type="email" placeholder="আপনার ইমেইল" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;min-width:220px;">
+    <input id="amc-password" type="password" placeholder="পাসওয়ার্ড (৬+ অক্ষর)" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;min-width:190px;">
+    <button type="button" onclick="amcSignUp()" style="padding:10px 14px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;">সাইন আপ</button>
+    <button type="button" onclick="amcSignIn()" style="padding:10px 14px;border:0;border-radius:8px;background:#0f172a;color:#fff;cursor:pointer;">লগইন</button>
+    <button type="button" id="amc-logout-btn" onclick="amcSignOut()" style="display:none;padding:10px 14px;border:0;border-radius:8px;background:#dc2626;color:#fff;cursor:pointer;">লগআউট</button>
+  </div>
+
+  <p id="amc-session-msg" style="margin:0 0 18px;font-size:14px;color:#334155;">অবস্থা: লগইন করা নেই</p>
+
+  <!-- Customer TrxID Submission -->
+  <div id="amc-customer-panel" style="display:none;padding:18px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:20px;">
+    <h3 style="margin:0 0 12px;font-size:18px;">বিকাশ / নগদ পেমেন্ট (TrxID) জমা দিন</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <select id="amc-plan" onchange="amcSyncPlanAmount()" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+        <option value="starter" data-amount="499">Starter (৳৪৯৯)</option>
+        <option value="pro" data-amount="899">Pro (৳৮৯৯)</option>
+        <option value="business" data-amount="1099">Business (৳১,০৯৯)</option>
+      </select>
+      <select id="amc-method" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+        <option value="bkash">bKash</option>
+        <option value="nagad">Nagad</option>
+      </select>
+      <input id="amc-trx" type="text" placeholder="TrxID (যেমন: 9A8B7C6D)" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;min-width:190px;">
+      <input id="amc-amount" type="number" value="499" min="1" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;width:120px;">
+      <button type="button" onclick="amcSubmitPayment()" style="padding:10px 16px;border:0;border-radius:8px;background:#db2777;color:#fff;font-weight:600;cursor:pointer;">সাবমিট করুন</button>
+    </div>
+    <div id="amc-my-access" style="margin-top:14px;padding:12px;border-radius:8px;background:#ffffff;border:1px solid #e2e8f0;"></div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="amc-admin-panel" style="display:none;padding:18px;border-radius:12px;background:#fff7ed;border:1px solid #fdba74;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:18px;">অ্যাডমিন কন্ট্রোল (Pending TrxID যাচাই ও অ্যাক্সেস)</h3>
+      <button type="button" onclick="amcLoadAdminPayments()" style="padding:8px 14px;border:0;border-radius:8px;background:#ea580c;color:#fff;cursor:pointer;">রিফ্রেশ</button>
+    </div>
+    <div id="amc-admin-list"></div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const SUPABASE_URL = "https://wkpcfznyuptfobwcymui.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_ErDJbEtCN0Ot-PfXzeXAuA_si8d5cop";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const PLAN_DAYS = { starter: 30, pro: 90, business: 180 };
+
+    window.amcSyncPlanAmount = function () {
+      const sel = document.getElementById("amc-plan");
+      const amt = sel.options[sel.selectedIndex]?.dataset?.amount || "499";
+      document.getElementById("amc-amount").value = amt;
+    };
+
+    async function ensureProfile(user) {
+      const { data } = await sb
+        .from("profiles")
+        .select("id, role, full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!data) {
+        await sb.from("profiles").insert({ id: user.id, full_name: user.email, role: "user" });
+        return { id: user.id, role: "user" };
+      }
+      return data;
+    }
+
+    async function refreshUI() {
+      const { data: { user } } = await sb.auth.getUser();
+      const logoutBtn = document.getElementById("amc-logout-btn");
+      const customerPanel = document.getElementById("amc-customer-panel");
+      const adminPanel = document.getElementById("amc-admin-panel");
+      const msg = document.getElementById("amc-session-msg");
+      const badge = document.getElementById("amc-role-badge");
+
+      if (!user) {
+        logoutBtn.style.display = "none";
+        customerPanel.style.display = "none";
+        adminPanel.style.display = "none";
+        badge.textContent = "Guest";
+        msg.textContent = "অবস্থা: লগইন করা নেই";
+        return;
+      }
+
+      const profile = await ensureProfile(user);
+      logoutBtn.style.display = "inline-block";
+      customerPanel.style.display = "block";
+      badge.textContent = profile.role === "admin" ? "Admin" : "Member";
+      msg.textContent = "লগইন: " + user.email + " | Role: " + profile.role;
+
+      await loadMyAccess(user.id);
+
+      if (profile.role === "admin") {
+        adminPanel.style.display = "block";
+        await window.amcLoadAdminPayments();
+      } else {
+        adminPanel.style.display = "none";
+      }
+    }
+
+    window.amcSignUp = async function () {
+      const email = document.getElementById("amc-email").value.trim();
+      const password = document.getElementById("amc-password").value;
+      const { error } = await sb.auth.signUp({ email, password });
+      alert(error ? error.message : "সাইন আপ সফল! ইমেইল কনফার্ম করে লগইন করুন।");
+    };
+
+    window.amcSignIn = async function () {
+      const email = document.getElementById("amc-email").value.trim();
+      const password = document.getElementById("amc-password").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert(error.message);
+      await refreshUI();
+    };
+
+    window.amcSignOut = async function () {
+      await sb.auth.signOut();
+      await refreshUI();
+    };
+
+    window.amcSubmitPayment = async function () {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return alert("আগে লগইন করুন।");
+
+      const plan = document.getElementById("amc-plan").value;
+      const method = document.getElementById("amc-method").value;
+      const trx_id = document.getElementById("amc-trx").value.trim().toUpperCase();
+      const amount = parseInt(document.getElementById("amc-amount").value, 10);
+
+      if (!trx_id || !amount) return alert("TrxID এবং টাকার পরিমাণ দিন।");
+
+      const { data: sub, error: subErr } = await sb
+        .from("subscriptions")
+        .insert({ user_id: user.id, plan, status: "pending" })
+        .select()
+        .single();
+      if (subErr) return alert(subErr.message);
+
+      const { error: payErr } = await sb
+        .from("payments")
+        .insert({
+          user_id: user.id,
+          subscription_id: sub.id,
+          method,
+          trx_id,
+          amount,
+          status: "pending"
+        });
+      if (payErr) return alert(payErr.message);
+
+      document.getElementById("amc-trx").value = "";
+      alert("TrxID জমা হয়েছে! অ্যাডমিন যাচাই করলে অ্যাক্সেস চালু হবে।");
+      await loadMyAccess(user.id);
+    };
+
+    async function loadMyAccess(userId) {
+      const { data: subs } = await sb
+        .from("subscriptions")
+        .select("plan, status, expires_at")
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false });
+
+      const activeSub = (subs || []).find(
+        (s) => s.status === "active" && (!s.expires_at || new Date(s.expires_at) > new Date())
+      );
+      const box = document.getElementById("amc-my-access");
+
+      if (activeSub) {
+        const expText = activeSub.expires_at
+          ? new Date(activeSub.expires_at).toLocaleDateString("bn-BD")
+          : "নির্ধারিত নয়";
+        box.innerHTML =
+          '<div style="color:#15803d;font-weight:700;">অ্যাক্সেস সক্রিয়! প্ল্যান: ' +
+          activeSub.plan +
+          " | মেয়াদ শেষ: " +
+          expText +
+          '</div><button type="button" onclick="amcDownloadPdf(\'sample-guide.pdf\')" style="margin-top:10px;padding:8px 14px;border:0;border-radius:8px;background:#15803d;color:#fff;cursor:pointer;">প্রিমিয়াম PDF ডাউনলোড</button>';
+      } else {
+        const latest = subs && subs[0];
+        box.innerHTML =
+          "বর্তমান স্ট্যাটাস: <strong>" +
+          (latest ? latest.status : "কোনো প্যাকেজ নেই") +
+          "</strong> (ফ্রি ডেমো ও টুলস খোলা আছে)";
+      }
+    }
+
+    window.amcLoadAdminPayments = async function () {
+      const { data, error } = await sb
+        .from("payments")
+        .select("id, user_id, subscription_id, method, trx_id, amount, status, created_at")
+        .order("created_at", { ascending: false });
+
+      const list = document.getElementById("amc-admin-list");
+      if (error) {
+        list.textContent = error.message;
+        return;
+      }
+
+      if (!data || !data.length) {
+        list.textContent = "কোনো পেমেন্ট রেকর্ড নেই।";
+        return;
+      }
+
+      list.innerHTML = data
+        .map(
+          (p) =>
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid #fed7aa;">' +
+            "<div><strong>" +
+            p.trx_id +
+            "</strong> (" +
+            p.method.toUpperCase() +
+            " · ৳" +
+            p.amount +
+            ") — <b>" +
+            p.status +
+            "</b></div>" +
+            '<div style="display:flex;gap:6px;">' +
+            "<button type=\"button\" onclick=\"amcApprove('" +
+            p.id +
+            "', '" +
+            (p.subscription_id || "") +
+            "')\" style=\"padding:6px 12px;border:0;border-radius:6px;background:#16a34a;color:#fff;cursor:pointer;\">Approve</button>" +
+            "<button type=\"button\" onclick=\"amcReject('" +
+            p.id +
+            "', '" +
+            (p.subscription_id || "") +
+            "')\" style=\"padding:6px 12px;border:0;border-radius:6px;background:#dc2626;color:#fff;cursor:pointer;\">Reject</button>" +
+            "</div></div>"
+        )
+        .join("");
+    };
+
+    window.amcApprove = async function (paymentId, subscriptionId) {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+
+      let plan = "starter";
+      if (subscriptionId) {
+        const { data: sub } = await sb
+          .from("subscriptions")
+          .select("plan")
+          .eq("id", subscriptionId)
+          .maybeSingle();
+        if (sub && sub.plan) plan = sub.plan;
+      }
+
+      const days = PLAN_DAYS[plan] || 30;
+      const now = new Date();
+      const expiresAt = new Date(now.getTime() + days * 86400000).toISOString();
+
+      await sb
+        .from("payments")
+        .update({ status: "approved", verified_by: user.id, verified_at: now.toISOString() })
+        .eq("id", paymentId);
+
+      if (subscriptionId) {
+        await sb
+          .from("subscriptions")
+          .update({
+            status: "active",
+            starts_at: now.toISOString(),
+            expires_at: expiresAt,
+            updated_at: now.toISOString()
+          })
+          .eq("id", subscriptionId);
+      }
+
+      alert("অ্যাপ্রুভড! " + days + " দিনের জন্য অ্যাক্সেস চালু হয়েছে।");
+      await window.amcLoadAdminPayments();
+    };
+
+    window.amcReject = async function (paymentId, subscriptionId) {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+
+      await sb
+        .from("payments")
+        .update({ status: "rejected", verified_by: user.id, verified_at: new Date().toISOString() })
+        .eq("id", paymentId);
+
+      if (subscriptionId) {
+        await sb
+          .from("subscriptions")
+          .update({ status: "blocked", updated_at: new Date().toISOString() })
+          .eq("id", subscriptionId);
+      }
+
+      await window.amcLoadAdminPayments();
+    };
+
+    window.amcDownloadPdf = async function (filePath) {
+      const { data, error } = await sb.storage.from("premium-pdfs").createSignedUrl(filePath, 60);
+      if (error) return alert("ফাইল লিংক তৈরি করা যায়নি: " + error.message);
+      window.open(data.signedUrl, "_blank");
+    };
+
+    sb.auth.onAuthStateChange(function () {
+      refreshUI();
+    });
+
+    refreshUI();
+  })();
+</script>
+</body>
+</html>
